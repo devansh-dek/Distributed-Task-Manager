@@ -9,6 +9,7 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
             description,
             maxRetries,
         })
+        await task.save();
         return res.status(201).json({
             success: true,
             message: "Task created and sent for processing",

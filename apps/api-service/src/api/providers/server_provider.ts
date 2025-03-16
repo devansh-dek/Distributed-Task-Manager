@@ -1,9 +1,10 @@
 import express from 'express'
 import Routes from '../routes'
+import { config } from '../../config/config'
 
 class Express {
     static app: express.Application = express()
-    static PORT: number = 3000
+    static PORT: number = config.PORT
 
     static init() {
         this.app.use(express.json())
