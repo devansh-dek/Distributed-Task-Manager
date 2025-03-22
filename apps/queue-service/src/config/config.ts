@@ -1,42 +1,56 @@
 import { Admin, Kafka } from 'kafkajs'
 
-export const kafkaClient = new Kafka({
-    clientId: 'queue-service',
-    brokers: ['192.168.29.59:9092']
-})
 
-
-export const producer = kafkaClient.producer()
-export const consumer = kafkaClient.consumer({ groupId: 'task-worker' })
-
-let adminInitialized = false
-
-export const initKafka = async () => {
-    await producer.connect()
-    await consumer.connect()
-}
-
-export const initAdmin = async () => {
-    if (adminInitialized) {
-        return
+export class KafkaConfig {
+    kafka: Kafka
+    producer: any
+    consumer: any
+    admin: Admin
+    constructor() {
+        this.kafka = new Kafka({
+            clientId: 'my-app',
+            brokers: ['localhost:29092'],
+        });
+        this.producer = this.kafka.producer()
+        this.consumer = this.kafka.consumer({ groupId: 'task-worker' })
+        this.admin = this.kafka.admin()
     }
-    
-    adminInitialized = true
-    
-    const admin: Admin = kafkaClient.admin();
-    await admin.connect()
 
-    console.log("Kafka Admin: Creating Topics...");
-    await admin.createTopics({
-        topics: [
-            {
-                topic: 'task-topic',
-                numPartitions: 3,
-                replicationFactor: 1
+    async produce(topic: string, data: any) {
+        try {
+            await this.producer.connect()
+            await this.producer.send({
+                topic: topic,
+                messages: [
+                    { value: JSON.stringify(data) }
+                ]
+            })
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    async consume(topic: string, callback: (data: any) => void) {
+        await this.consumer.connect()
+        await this.consumer.subscribe({ topic: topic })
+        await this.consumer.run({
+            eachMessage: async ({ topic, partition, message }: any) => {
+                callback(JSON.parse(message.value.toString()))
             }
-        ]
-    })
+        })
+    }
 
-    console.log("Kafka Admin: Topics Created ✅");
-    await admin.disconnect();
+    async createTopics() {
+        await this.admin.connect()
+        await this.admin.createTopics({
+            topics: [
+                {
+                    topic: 'task-topic',
+                    numPartitions: 3,
+                    replicationFactor: 1
+                }
+            ]
+        })
+        await this.admin.disconnect()
+    }
 }

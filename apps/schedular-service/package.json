@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev" : "nodemon src/index.ts"
   },
   "keywords": [],
   "author": "",
@@ -13,6 +13,7 @@
     "@types/node-cron": "^3.0.11",
     "kafkajs": "^2.2.4",
     "mongoose": "^8.12.2",
-    "node-cron": "^3.0.3"
+    "node-cron": "^3.0.3",
+    "nodemon": "^3.1.9"
   }
 }
