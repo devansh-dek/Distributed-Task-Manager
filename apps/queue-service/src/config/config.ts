@@ -14,6 +14,7 @@ export class KafkaConfig {
         this.producer = this.kafka.producer()
         this.consumer = this.kafka.consumer({ groupId: 'task-worker' })
         this.admin = this.kafka.admin()
+        this.createTopics()
     }
 
     async produce(topic: string, data: any) {
