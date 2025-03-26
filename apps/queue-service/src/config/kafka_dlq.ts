@@ -16,11 +16,11 @@ export class KafkaDLQConfig {
         this.createTopics()
     }
 
-    async produce(topic: string, data: any) {
+    async produce(data: any) {
         try {
             await this.producer.connect()
             await this.producer.send({
-                topic: topic,
+                topic: 'dlq-topic',
                 messages: [
                     { value: JSON.stringify(data) }
                 ]
