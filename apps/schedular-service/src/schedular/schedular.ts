@@ -12,9 +12,9 @@ export const schedule_tasks = async () => {
     const kafkaConfig = new KafkaConfig();
 
     for( const task of tasks) {
+        task.status = "IN_PROGRESS";
         await kafkaConfig.produce("task-topic", task);
         console.log(`Scheduling task ${task._id}`);
-        task.status = "IN_PROGRESS";
         await task.save();
     }
 } 

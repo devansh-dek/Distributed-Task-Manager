@@ -1,9 +1,11 @@
+import { connectToDatabase } from "../config/database";
 import { KafkaConfig } from "../config/kafka";
 import { process_task } from "../handler/task_handler";
 
 
 export const task_consumer = async () => {
     try {
+        await connectToDatabase();
         console.log("Starting Task Consumer...");
         const kafka = new KafkaConfig();
         await kafka.consumer.connect();
