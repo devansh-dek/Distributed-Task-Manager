@@ -1,9 +1,7 @@
-import { KafkaConfig } from "./config/config";
+import { kafkaQueueService } from './config'
 
 const startQueueService = async () => {
-    console.log("Starting Queue Service...");
-    const kafkaConfig = new KafkaConfig();
-    console.log("Queue Service Started ✅");
+    await kafkaQueueService();
 }
 
 startQueueService().catch(console.error);
