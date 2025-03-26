@@ -19,67 +19,6 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 | **Containerization** | Docker           | Manages services as containers |
 | **Service Communication** | REST API | Communicates between microservices |
 
----
-
-## 📁 Folder Structure
-
-```
-/task-manager
-├── /apps
-│   ├── /api-service         # Handles API requests
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── middlewares/
-│   │   ├── routes/
-│   │   ├── utils/
-│   │   ├── index.ts
-│   │   ├── server.ts
-│   │   ├── config.ts
-│   ├── /worker-service      # Worker logic (fetch, process tasks)
-│   │   ├── consumers/       # Kafka consumers
-│   │   ├── processors/      # Task processing logic
-│   │   ├── handlers/        # Task retry & failure handling
-│   │   ├── index.ts
-│   │   ├── config.ts
-│   ├── /scheduler-service   # Periodic task execution
-│   │   ├── jobs/            # Scheduled jobs
-│   │   ├── index.ts
-│   ├── /queue-service       # Kafka/RabbitMQ abstraction
-│   │   ├── producers/
-│   │   ├── consumers/
-│   │   ├── index.ts
-│   │   ├── config.ts
-│   │   ├── retry-strategies.ts
-│
-├── /config                  # Global configurations
-│   ├── default.ts
-│   ├── production.ts
-│   ├── development.ts
-│
-├── /deployments             # K8s YAML files for deployments
-│   ├── api-service.yaml
-│   ├── worker-service.yaml
-│   ├── kafka-cluster.yaml
-│
-├── /scripts                 # Automation scripts
-│   ├── setup.sh
-│   ├── deploy.sh
-│
-├── /tests                   # Unit & integration tests
-│   ├── api/
-│   ├── worker/
-│   ├── queue/
-│
-├── .env                     # Environment variables
-├── docker-compose.yml        # Local dev environment
-├── package.json              # Dependencies
-├── tsconfig.json             # TypeScript config
-├── README.md                 # Documentation
-```
-
----
-
 ## 🔄 Flow of Code Execution
 
 1. **Task Submission** → API Service receives a task submission request (POST `/tasks`).
