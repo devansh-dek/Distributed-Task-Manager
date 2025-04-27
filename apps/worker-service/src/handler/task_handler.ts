@@ -1,5 +1,6 @@
 import { Task } from "../model/task_model";
 import { KafkaDLQConfig } from "../config/kafka";
+import axios from "axios";
 
 export const process_task = async (task: any) => {
     const { _id: taskId } = task;
@@ -11,9 +12,17 @@ export const process_task = async (task: any) => {
     try {
         console.log(`Processing task`);
         await new Promise((resolve) => setTimeout(resolve, 5000));
-        pending_task.status = "COMPLETED";
-        await pending_task.save();
-        console.log(`Task processed`);
+        const {data: pending_task} = await axios.post(
+            "http://localhost:3001/api/db/events",
+            {
+                event: "TASK COMPLETED",
+                eventBody: {
+                    taskId,
+                    status: "IN_PROGRESS"
+                }
+            }
+        );
+
         return pending_task;
     } catch (error: any) {
         console.error(`❌ Error processing task ${taskId}:`, error.message);
