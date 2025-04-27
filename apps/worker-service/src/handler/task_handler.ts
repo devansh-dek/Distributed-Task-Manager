@@ -12,7 +12,7 @@ export const process_task = async (task: any) => {
     try {
         console.log(`Processing task`);
         await new Promise((resolve) => setTimeout(resolve, 5000));
-        const {data: pending_task} = await axios.post(
+        const { data: pending_task } = await axios.post(
             "http://localhost:3001/api/db/events",
             {
                 event: "TASK COMPLETED",
@@ -28,10 +28,15 @@ export const process_task = async (task: any) => {
         console.error(`❌ Error processing task ${taskId}:`, error.message);
         const { retries, maxRetries } = pending_task
         if (retries < maxRetries) {
-            console.log(`Task failed, retrying`);
-            pending_task.retries = retries + 1;
-            pending_task.status = "PENDING";
-            await pending_task.save();
+            const { data: pending_task } = await axios.post(
+                "http://localhost:3001/api/db/events",
+                {
+                    event: "TASK RETRY",
+                    eventBody: {
+                        taskId,
+                    }
+                }
+            );
             return pending_task;
         } else {
             console.log(`Task failed, sending to DLQ`);
@@ -44,8 +49,15 @@ export const process_task = async (task: any) => {
                     maxRetries
                 })
             }]);
-            pending_task.status = "FAILED";
-            await pending_task.save();
+            const { data: pending_task } = await axios.post(
+                "http://localhost:3001/api/db/events",
+                {
+                    event: "TASK FAILED",
+                    eventBody: {
+                        taskId
+                    }
+                }
+            );
             return pending_task;
         }
 
