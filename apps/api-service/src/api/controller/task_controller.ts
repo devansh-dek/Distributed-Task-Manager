@@ -1,15 +1,18 @@
 import { Request, Response } from "express";
 import { Task } from "../db/task_model";
+import axios from "axios";
 
 export const createTask = async (req: Request, res: Response): Promise<any> => {
     try {
         const { title, description, maxRetries } = req.body;
-        const task = new Task({
-            title,
-            description,
-            maxRetries,
+        const { data: task } = await axios.post("http://localhost:3001/api/db/events", {
+            event: "TASK CREATED",
+            eventBody: {
+                title,
+                description,
+                maxRetries,
+            }
         })
-        await task.save();
         return res.status(201).json({
             success: true,
             message: "Task created and sent for processing",

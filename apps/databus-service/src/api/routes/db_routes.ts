@@ -1,5 +1,5 @@
 
-import { Request, Response, Router } from 'express';
+import { Router } from 'express';
 import { DbController } from '../controllers/db_controller';
 
 class DBRoutes {
