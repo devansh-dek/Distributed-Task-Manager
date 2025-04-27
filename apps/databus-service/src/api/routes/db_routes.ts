@@ -1,5 +1,6 @@
 
-import { Application, Router } from 'express';
+import { Request, Response, Router } from 'express';
+import { DbController } from '../controllers/db_controller';
 
 class DBRoutes {
 
@@ -10,9 +11,7 @@ class DBRoutes {
     }
 
     private initialize() {
-        this.router.get('/db', (req: any, res: any) => {
-            res.send('Hello from DB service');
-        });
+        this.router.post('/db/events', DbController);
     }
 }
 

@@ -10,12 +10,11 @@ export const process_task = async (task: any) => {
     }
     try {
         console.log(`Processing task`);
-        throw new Error("Task failed");
-        // await new Promise((resolve) => setTimeout(resolve, 5000));
-        // pending_task.status = "COMPLETED";
-        // await pending_task.save();
-        // console.log(`Task processed`);
-        // return pending_task;
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        pending_task.status = "COMPLETED";
+        await pending_task.save();
+        console.log(`Task processed`);
+        return pending_task;
     } catch (error: any) {
         console.error(`❌ Error processing task ${taskId}:`, error.message);
         const { retries, maxRetries } = pending_task
