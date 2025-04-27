@@ -10,7 +10,7 @@ class DBRoutes {
     }
 
     private initialize() {
-        this.router.get('/api/db', (req: any, res: any) => {
+        this.router.get('/db', (req: any, res: any) => {
             res.send('Hello from DB service');
         });
     }
