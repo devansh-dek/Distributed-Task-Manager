@@ -14,8 +14,6 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 | **Database**       | MongoDB           | Stores tasks and execution details |
 | **Queue System**   | Kafka             | Manages task distribution across workers |
 | **Worker Management** | Kubernetes (K8s) | Orchestrates worker instances |
-| **Monitoring**     | Prometheus + Grafana | Tracks worker health and task execution |
-| **Logging**        | ELK Stack         | Centralized logging |
 | **Containerization** | Docker           | Manages services as containers |
 | **Service Communication** | REST API | Communicates between microservices |
 
@@ -25,7 +23,7 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 2. **Queue Processing** → API Service publishes the task to Kafka.
 3. **Worker Execution** → Workers consume tasks from Kafka and process them.
 4. **Task Completion & Storage** → Worker updates MongoDB with task results.
-5. **Monitoring & Logging** → Prometheus collects worker metrics, and logs are stored in ELK.
+5. **Centralized DB Service** → Centralized MongoDB service for task storage and retrieval.
 6. **Retries & Failure Handling** → If a task fails, it is retried based on an exponential backoff strategy. Persistent failures go to the Dead Letter Queue (DLQ).
 7. **Scaling & Auto-recovery** → Kubernetes scales worker pods dynamically.
 
@@ -35,8 +33,8 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 
 ### 1️⃣ Clone the Repository
 ```sh
-git clone https://github.com/vr-varad/task-manager.git
-cd task-manager
+git clone https://github.com/vr-varad/distributed-task-manager.git
+cd distributed-task-manager
 ```
 
 ### 2️⃣ Install Dependencies
@@ -46,7 +44,8 @@ pnpm install
 
 ### 3️⃣ Start Kafka (Docker-based setup)
 ```sh
-docker-compose up -d
+cd apps/queue-service
+docker compose up -d
 ```
 
 ### 4️⃣ Start Services
@@ -62,9 +61,3 @@ pnpm run start:worker
 ```sh
 pnpm run start:scheduler
 ```
-
-### 5️⃣ Deploy with Kubernetes
-```sh
-kubectl apply -f deployments/
-```
-
