@@ -1,3 +1,4 @@
+import axios from "axios";
 import { KafkaConfig } from "../config/kafka";
 import { Task } from "../model/task_model";
 
@@ -12,9 +13,12 @@ export const schedule_tasks = async () => {
     const kafkaConfig = new KafkaConfig();
 
     for( const task of tasks) {
-        task.status = "IN_PROGRESS";
+        await axios.post("http://localhost:3001/api/db/events", {
+            event: "TASK INPROGRESS",
+            eventBody: {
+                taskId: task._id,
+            }
+        })
         await kafkaConfig.produce("task-topic", task);
-        console.log(`Scheduling task ${task._id}`);
-        await task.save();
     }
 } 
