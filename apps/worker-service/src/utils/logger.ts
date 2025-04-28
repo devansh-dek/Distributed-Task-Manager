@@ -1,7 +1,7 @@
 import pino from "pino";
 
 export const logger = pino({
-    name: "api-service",
+    name: "worker-service",
     transport: {
         target: "pino-pretty",
         options: {

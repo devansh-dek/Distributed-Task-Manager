@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Task } from "../model/task_model";
+import { logger } from "../utils/logger";
 
 const DbController = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -17,6 +18,10 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 });
                 await task.save();
                 responseData = task;
+                logger.info({
+                    message: "Task created successfully",
+                    taskId: task._id,
+                });
                 break;
 
             case "TASK INPROGRESS":
@@ -25,6 +30,10 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 pendingTask.status = "IN_PROGRESS";
                 await pendingTask.save();
                 responseData = pendingTask;
+                logger.info({
+                    message: "Task status updated to IN_PROGRESS",
+                    taskId: pendingTask._id,
+                });
                 break;
 
             case "TASK COMPLETED":
@@ -33,6 +42,10 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 completedTask.status = "COMPLETED";
                 await completedTask.save();
                 responseData = completedTask;
+                logger.info({
+                    message: "Task status updated to COMPLETED",
+                    taskId: completedTask._id,
+                });
                 break;
 
             case "TASK FAILED":
@@ -41,6 +54,10 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 failedTask.status = "FAILED";
                 await failedTask.save();
                 responseData = failedTask;
+                logger.info({
+                    message: "Task status updated to FAILED",
+                    taskId: failedTask._id,
+                });
                 break;
 
             case "TASK RETRY":
@@ -50,6 +67,11 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 retryTask.status = "PENDING";
                 await retryTask.save();
                 responseData = retryTask;
+                logger.info({
+                    message: "Task retried successfully",
+                    taskId: retryTask._id,
+                    retries: retryTask.retries,
+                });
                 break;
 
             default:
@@ -63,7 +85,11 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
             });
 
     } catch (error: any) {
-        console.error("Error in DbController:", error);
+
+        logger.error({
+            message: "Error processing event",
+            error: error.message,
+        });
         res.status(500).json({ error: error.message || "Internal Server Error" });
     }
 }

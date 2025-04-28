@@ -14,22 +14,29 @@ export const schedule_tasks = async () => {
     const kafkaConfig = new KafkaConfig();
 
     for (const task of tasks) {
-        logger.info({
-            message: "Scheduling task",
-            taskId: task._id,
-            event: "SCHEDULING TASK",
-        });
-        await axios.post("http://localhost:3001/api/db/events", {
-            event: "TASK INPROGRESS",
-            eventBody: {
+        try {
+            logger.info({
+                message: "Scheduling task",
                 taskId: task._id,
-            }
-        })
-        logger.info({
-            message: "Producing task to Kafka",
-            taskId: task._id,
-            event: "PRODUCING TASK TO KAFKA",
-        });
-        await kafkaConfig.produce("task-topic", task);
+                event: "SCHEDULING TASK",
+            });
+            await axios.post("http://localhost:3001/api/db/events", {
+                event: "TASK INPROGRESS",
+                eventBody: {
+                    taskId: task._id,
+                }
+            })
+            logger.info({
+                message: "Producing task to Kafka",
+                taskId: task._id,
+                event: "PRODUCING TASK TO KAFKA",
+            });
+            await kafkaConfig.produce("task-topic", task);
+        } catch (error) {
+            logger.error({
+                message: "Error scheduling task",
+                taskId: task._id,
+            });   
+        }
     }
 } 
