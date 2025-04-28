@@ -1,6 +1,7 @@
 import { Task } from "../model/task_model";
 import { KafkaDLQConfig } from "../config/kafka";
 import axios from "axios";
+import { logger } from "../utils/logger";
 
 export const process_task = async (task: any) => {
     const { _id: taskId } = task;
@@ -22,6 +23,11 @@ export const process_task = async (task: any) => {
                 }
             }
         );
+        logger.info({
+            message: "Task completed",
+            taskId: task._id,
+            event: "TASK COMPLETED",
+        });
 
         return pending_task;
     } catch (error: any) {
@@ -37,6 +43,11 @@ export const process_task = async (task: any) => {
                     }
                 }
             );
+            logger.info({
+                message: "Task retry",
+                taskId: task._id,
+                event: "TASK RETRY",
+            });
             return pending_task;
         } else {
             console.log(`Task failed, sending to DLQ`);
@@ -58,6 +69,11 @@ export const process_task = async (task: any) => {
                     }
                 }
             );
+            logger.info({
+                message: "Task failed",
+                taskId: task._id,
+                event: "TASK FAILED",
+            });
             return pending_task;
         }
 
