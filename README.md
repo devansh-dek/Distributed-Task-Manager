@@ -2,7 +2,7 @@
 
 <img src="./assets/design.png" >
 
-A scalable and distributed task manager built with **Node.js, Express, MongoDB, Kafka, and Kubernetes**. This project handles task execution with a worker-based architecture and event-driven messaging.
+A scalable and distributed task manager built with **Node.js, Express, MongoDB, and Kafka**. This project handles task execution with a worker-based architecture and event-driven messaging.
 
 ---
 
@@ -13,7 +13,6 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 | **Backend**        | Node.js + Express | REST API for task management |
 | **Database**       | MongoDB           | Stores tasks and execution details |
 | **Queue System**   | Kafka             | Manages task distribution across workers |
-| **Worker Management** | Kubernetes (K8s) | Orchestrates worker instances |
 | **Containerization** | Docker           | Manages services as containers |
 | **Service Communication** | REST API | Communicates between microservices |
 
