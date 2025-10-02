@@ -64,13 +64,25 @@ const DbController = async (req: Request, res: Response): Promise<any> => {
                 const retryTask = await Task.findById(eventBody.taskId);
                 if (!retryTask) throw new Error("Task not found");
                 retryTask.retries += 1;
-                retryTask.status = "PENDING";
+                retryTask.status = "RETRYING"; // Mark as retrying instead of pending
+                retryTask.error = eventBody.error || retryTask.error;
+                
+                // Set exponential backoff timing
+                if (eventBody.nextRetryAt) {
+                    retryTask.nextRetryAt = new Date(eventBody.nextRetryAt);
+                }
+                if (eventBody.backoffDelay) {
+                    retryTask.backoffDelay = eventBody.backoffDelay;
+                }
+                
                 await retryTask.save();
                 responseData = retryTask;
                 logger.info({
-                    message: "Task retried successfully",
+                    message: "Task scheduled for retry with exponential backoff",
                     taskId: retryTask._id,
                     retries: retryTask.retries,
+                    nextRetryAt: retryTask.nextRetryAt?.toISOString(),
+                    backoffDelay: retryTask.backoffDelay,
                 });
                 break;
 

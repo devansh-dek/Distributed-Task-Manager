@@ -2,6 +2,7 @@ import { Task } from "../model/task_model";
 import { KafkaDLQConfig } from "../config/kafka";
 import axios from "axios";
 import { logger } from "../utils/logger";
+import { calculateExponentialBackoff, calculateNextRetryTime } from "../utils/backoff";
 
 export const process_task = async (task: any) => {
     const { _id: taskId } = task;
@@ -32,21 +33,31 @@ export const process_task = async (task: any) => {
         return pending_task;
     } catch (error: any) {
         console.error(`❌ Error processing task ${taskId}:`, error.message);
-        const { retries, maxRetries } = pending_task
+        const { retries, maxRetries, backoffDelay = 1000 } = pending_task
         if (retries < maxRetries) {
+            // Calculate exponential backoff delay
+            const nextBackoffDelay = calculateExponentialBackoff(retries + 1, backoffDelay);
+            const nextRetryAt = calculateNextRetryTime(new Date(), nextBackoffDelay);
+            
             const { data: pending_task } = await axios.post(
                 "http://localhost:3001/api/db/events",
                 {
                     event: "TASK RETRY",
                     eventBody: {
                         taskId,
+                        nextRetryAt,
+                        backoffDelay: nextBackoffDelay,
+                        error: error.message
                     }
                 }
             );
             logger.info({
-                message: "Task retry",
+                message: "Task scheduled for retry with exponential backoff",
                 taskId: task._id,
-                event: "TASK RETRY",
+                retryAttempt: retries + 1,
+                nextRetryAt: nextRetryAt.toISOString(),
+                backoffDelay: nextBackoffDelay,
+                event: "TASK RETRY SCHEDULED",
             });
             return pending_task;
         } else {
