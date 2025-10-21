@@ -157,7 +157,7 @@ class TaskMonitor {
             await this.getFailedTasks();
             await this.showBackoffMetrics();
         } catch (error) {
-            console.error('❌ Error during monitoring:', error);
+            console.error('Error during monitoring:', error);
         } finally {
             await this.disconnect();
         }

@@ -32,7 +32,7 @@ export const process_task = async (task: any) => {
 
         return pending_task;
     } catch (error: any) {
-        console.error(`❌ Error processing task ${taskId}:`, error.message);
+        console.error(`Error processing task ${taskId}:`, error.message);
         const { retries, maxRetries, backoffDelay = 1000 } = pending_task
         if (retries < maxRetries) {
             // Calculate exponential backoff delay

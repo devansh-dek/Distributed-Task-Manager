@@ -5,7 +5,6 @@ import { logger } from "../utils/logger";
 import { isReadyForRetry } from "../utils/backoff";
 
 export const schedule_tasks = async () => {
-    // Get both pending and retrying tasks
     const allSchedulableTasks = await Task.find({ 
         status: { $in: ["PENDING", "RETRYING"] } 
     });
@@ -15,7 +14,6 @@ export const schedule_tasks = async () => {
         return;
     }
 
-    // Filter tasks that are ready for execution (considering exponential backoff)
     const currentTime = new Date();
     const tasksReadyForExecution = allSchedulableTasks.filter((task: any) => 
         isReadyForRetry(task.nextRetryAt, currentTime)

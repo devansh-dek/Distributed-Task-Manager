@@ -24,7 +24,6 @@ A scalable and distributed task manager built with **Node.js, Express, MongoDB, 
 4. **Task Completion & Storage** → Worker updates MongoDB with task results.
 5. **Centralized DB Service** → Centralized MongoDB service for task storage and retrieval.
 6. **Retries & Failure Handling** → If a task fails, it is retried based on an exponential backoff strategy. Persistent failures go to the Dead Letter Queue (DLQ).
-7. **Scaling & Auto-recovery** → Kubernetes scales worker pods dynamically.
 
 ---
 
